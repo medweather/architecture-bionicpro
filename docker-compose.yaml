@@ -13,7 +13,7 @@ services:
       - "5433:5432"
 
   keycloak:
-    image: quay.io/keycloak/keycloak:21.1
+    image: quay.io/keycloak/keycloak:26.0
     environment:
       KEYCLOAK_ADMIN: admin
       KEYCLOAK_ADMIN_PASSWORD: admin
@@ -21,7 +21,7 @@ services:
       KC_DB_URL: jdbc:postgresql://keycloak_db:5432/keycloak_db
       KC_DB_USERNAME: keycloak_user
       KC_DB_PASSWORD: keycloak_password
-    command: 
+    command:
       - start-dev
       - --import-realm
     volumes:
@@ -31,14 +31,34 @@ services:
     depends_on:
       - keycloak_db
 
+  bionicpro-auth:
+    build:
+      context: ./bionicpro-auth
+      dockerfile: Dockerfile
+    environment:
+      KEYCLOAK_AUTHORIZATION_URI: http://localhost:8080/realms/reports-realm/protocol/openid-connect/auth
+      KEYCLOAK_TOKEN_URI: http://keycloak:8080/realms/reports-realm/protocol/openid-connect/token
+      KEYCLOAK_JWKS_URI: http://keycloak:8080/realms/reports-realm/protocol/openid-connect/certs
+      KEYCLOAK_REVOKE_URI: http://keycloak:8080/realms/reports-realm/protocol/openid-connect/revoke
+      KEYCLOAK_LOGOUT_URI: http://localhost:8080/realms/reports-realm/protocol/openid-connect/logout
+      KEYCLOAK_CLIENT_ID: bionicpro-auth
+      KEYCLOAK_CLIENT_SECRET: bionicpro-auth-secret
+      AUTH_REDIRECT_URI: http://localhost:3000/api/auth/callback
+      SESSION_ENCRYPTION_KEY: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+      # local docker-compose runs over plain HTTP; set to true behind HTTPS
+      COOKIE_SECURE: "false"
+      REDIS_HOST: redis
+      REPORT_API_URL: ""
+    ports:
+      - "8081:8081"
+    depends_on:
+      - keycloak
+
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
     ports:
       - "3000:3000"
-    environment:
-      REACT_APP_API_URL: http://localhost:8000
-      REACT_APP_KEYCLOAK_URL: http://localhost:8080
-      REACT_APP_KEYCLOAK_REALM: reports-realm
-      REACT_APP_KEYCLOAK_CLIENT_ID: reports-frontend
+    depends_on:
+      - bionicpro-auth

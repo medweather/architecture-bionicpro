@@ -1,6 +1,11 @@
 {
     "realm": "reports-realm",
     "enabled": true,
+    "accessTokenLifespan": 120,
+    "ssoSessionIdleTimeout": 1800,
+    "ssoSessionMaxLifespan": 28800,
+    "revokeRefreshToken": true,
+    "refreshTokenMaxReuse": 0,
     "roles": {
       "realm": [
         {
@@ -112,7 +117,7 @@
     "clients": [
       {
         "clientId": "reports-frontend",
-        "enabled": true,
+        "enabled": false,
         "publicClient": true,
         "standardFlowEnabled": true,
         "implicitFlowEnabled": false,
@@ -120,6 +125,28 @@
         "serviceAccountsEnabled": false,
         "redirectUris": ["http://localhost:3000/*"],
         "webOrigins": ["http://localhost:3000"],
+        "attributes": {
+          "pkce.code.challenge.method": "S256"
+        }
+      },
+      {
+        "clientId": "bionicpro-auth",
+        "enabled": true,
+        "publicClient": false,
+        "clientAuthenticatorType": "client-secret",
+        "secret": "bionicpro-auth-secret",
+        "standardFlowEnabled": true,
+        "implicitFlowEnabled": false,
+        "directAccessGrantsEnabled": false,
+        "serviceAccountsEnabled": false,
+        "redirectUris": [
+          "http://localhost:3000/api/auth/callback",
+          "http://localhost:8081/api/auth/callback"
+        ],
+        "webOrigins": [
+          "http://localhost:3000",
+          "http://localhost:8081"
+        ],
         "attributes": {
           "pkce.code.challenge.method": "S256"
         }

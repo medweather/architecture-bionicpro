@@ -1,3 +1,41 @@
+server:
+  port: ${SERVER_PORT:8081}
+  forward-headers-strategy: framework
+
 spring:
   application:
     name: bionicpro-auth
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 2s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+app:
+  auth:
+    client-id: ${KEYCLOAK_CLIENT_ID:bionicpro-auth}
+    client-secret: ${KEYCLOAK_CLIENT_SECRET:bionicpro-auth-secret}
+    authorization-uri: ${KEYCLOAK_AUTHORIZATION_URI:http://localhost:8080/realms/reports-realm/protocol/openid-connect/auth}
+    token-uri: ${KEYCLOAK_TOKEN_URI:http://localhost:8080/realms/reports-realm/protocol/openid-connect/token}
+    jwks-uri: ${KEYCLOAK_JWKS_URI:http://localhost:8080/realms/reports-realm/protocol/openid-connect/certs}
+    revoke-uri: ${KEYCLOAK_REVOKE_URI:http://localhost:8080/realms/reports-realm/protocol/openid-connect/revoke}
+    logout-uri: ${KEYCLOAK_LOGOUT_URI:http://localhost:8080/realms/reports-realm/protocol/openid-connect/logout}
+    redirect-uri: ${AUTH_REDIRECT_URI:http://localhost:3000/api/auth/callback}
+    scopes: ${AUTH_SCOPES:openid profile email}
+  session:
+    cookie-name: ${SESSION_COOKIE_NAME:BIONICPRO_SESSION}
+    cookie-secure: ${COOKIE_SECURE:true}
+    cookie-same-site: ${SESSION_COOKIE_SAME_SITE:Lax}
+    ttl: ${SESSION_TTL:30m}
+    max-lifetime: ${SESSION_MAX_LIFETIME:8h}
+    rotation-grace: ${SESSION_ROTATION_GRACE:30s}
+    # 32 bytes, base64. Override in production and rotate regularly.
+    encryption-key: ${SESSION_ENCRYPTION_KEY:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=}
+  report:
+    api-url: ${REPORT_API_URL:}
