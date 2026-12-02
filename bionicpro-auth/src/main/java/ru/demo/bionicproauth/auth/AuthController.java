@@ -40,13 +40,13 @@ public class AuthController {
 	}
 
 	@GetMapping("/login")
-	public void login(HttpServletResponse response) throws IOException {
+	public void login(@RequestParam(required = false) String idp, HttpServletResponse response) throws IOException {
 		String state = RandomIds.state();
 		String nonce = RandomIds.state();
 		String codeVerifier = Pkce.verifier();
 		loginStates.save(state, new LoginStateStore.LoginState(codeVerifier, nonce, "/"));
 
-		String authorizationUrl = UriComponentsBuilder.fromUriString(authProperties.authorizationUri())
+		UriComponentsBuilder authorizationUri = UriComponentsBuilder.fromUriString(authProperties.authorizationUri())
 				.queryParam("response_type", "code")
 				.queryParam("client_id", authProperties.clientId())
 				.queryParam("redirect_uri", authProperties.redirectUri())
@@ -54,12 +54,13 @@ public class AuthController {
 				.queryParam("state", state)
 				.queryParam("nonce", nonce)
 				.queryParam("code_challenge", Pkce.challenge(codeVerifier))
-				.queryParam("code_challenge_method", "S256")
-				.build()
-				.encode()
-				.toUriString();
+				.queryParam("code_challenge_method", "S256");
 
-		response.sendRedirect(authorizationUrl);
+		if (idp != null && !idp.isBlank()) {
+			authorizationUri.queryParam("kc_idp_hint", idp);
+		}
+
+		response.sendRedirect(authorizationUri.build().encode().toUriString());
 	}
 
 	@GetMapping("/callback")

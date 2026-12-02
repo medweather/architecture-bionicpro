@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.Map;
 
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
@@ -60,6 +61,25 @@ public class TokenService {
 
 	public Jwt decode(String accessToken) {
 		return jwtDecoder.decode(accessToken);
+	}
+
+	public Map<String, Object> userInfo(String accessToken) {
+		try {
+			Map<String, Object> body = restClient.get()
+					.uri(authProperties.userInfoUri())
+					.header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
+					.retrieve()
+					.body(new ParameterizedTypeReference<Map<String, Object>>() {
+					});
+			if (body == null) {
+				throw new AuthException("Empty userinfo response");
+			}
+			return body;
+		} catch (RestClientResponseException exception) {
+			throw new AuthException("Userinfo endpoint rejected the request", exception);
+		} catch (RestClientException exception) {
+			throw new AuthException("Userinfo endpoint is unavailable", exception);
+		}
 	}
 
 	public void revoke(String refreshToken) {

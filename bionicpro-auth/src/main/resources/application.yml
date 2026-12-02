@@ -5,6 +5,14 @@ server:
 spring:
   application:
     name: bionicpro-auth
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5434/bionicpro}
+    username: ${DB_USER:bionicpro}
+    password: ${DB_PASSWORD:bionicpro}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
   data:
     redis:
       host: ${REDIS_HOST:localhost}
@@ -28,6 +36,7 @@ app:
     logout-uri: ${KEYCLOAK_LOGOUT_URI:http://localhost:8080/realms/reports-realm/protocol/openid-connect/logout}
     redirect-uri: ${AUTH_REDIRECT_URI:http://localhost:3000/api/auth/callback}
     scopes: ${AUTH_SCOPES:openid profile email}
+    user-info-uri: ${KEYCLOAK_USERINFO_URI:http://localhost:8080/realms/reports-realm/protocol/openid-connect/userinfo}
   session:
     cookie-name: ${SESSION_COOKIE_NAME:BIONICPRO_SESSION}
     cookie-secure: ${COOKIE_SECURE:true}

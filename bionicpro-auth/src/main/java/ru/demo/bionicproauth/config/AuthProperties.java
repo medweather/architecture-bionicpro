@@ -12,6 +12,7 @@ public record AuthProperties(
 		String revokeUri,
 		String logoutUri,
 		String redirectUri,
-		String scopes
+		String scopes,
+		String userInfoUri
 ) {
 }

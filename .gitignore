@@ -7,3 +7,6 @@ description.txt
 диаграмма_9спринт.png
 docs/диаграмма_9спринт_задача1.png
 docs
+keycloak/yandex-provider/target/
+
+.env

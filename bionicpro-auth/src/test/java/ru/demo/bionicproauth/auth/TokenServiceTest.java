@@ -47,7 +47,8 @@ class TokenServiceTest {
 				"http://localhost/authorize", tokenUri,
 				"http://localhost/certs", "http://localhost/revoke",
 				"http://localhost/logout",
-				"http://localhost/callback", "openid profile email");
+				"http://localhost/callback", "openid profile email",
+				"http://localhost/userinfo");
 		SessionProperties session = new SessionProperties(
 				"BIONICPRO_SESSION", false, "Lax",
 				Duration.ofMinutes(30), Duration.ofHours(8), Duration.ofSeconds(30),
