@@ -114,6 +114,122 @@
         "realmRoles": ["prothetic_user"]
       }
     ],
+    "components": {
+      "org.keycloak.storage.UserStorageProvider": [
+        {
+          "id": "c0a80101-0000-4000-8000-000000000001",
+          "name": "ldap",
+          "providerId": "ldap",
+          "subComponents": {
+            "org.keycloak.storage.ldap.mappers.LDAPStorageMapper": [
+              {
+                "id": "c0a80101-0000-4000-8000-000000000006",
+                "name": "username",
+                "providerId": "user-attribute-ldap-mapper",
+                "subComponents": {},
+                "config": {
+                  "ldap.attribute": ["uid"],
+                  "user.model.attribute": ["username"],
+                  "read.only": ["true"],
+                  "always.read.value.from.ldap": ["false"],
+                  "is.mandatory.in.ldap": ["true"]
+                }
+              },
+              {
+                "id": "c0a80101-0000-4000-8000-000000000002",
+                "name": "first name",
+                "providerId": "user-attribute-ldap-mapper",
+                "subComponents": {},
+                "subType": "firstName",
+                "config": {
+                  "ldap.attribute": ["cn"],
+                  "user.model.attribute": ["firstName"],
+                  "read.only": ["true"],
+                  "always.read.value.from.ldap": ["false"],
+                  "is.mandatory.in.ldap": ["false"]
+                }
+              },
+              {
+                "id": "c0a80101-0000-4000-8000-000000000003",
+                "name": "last name",
+                "providerId": "user-attribute-ldap-mapper",
+                "subComponents": {},
+                "subType": "lastName",
+                "config": {
+                  "ldap.attribute": ["sn"],
+                  "user.model.attribute": ["lastName"],
+                  "read.only": ["true"],
+                  "always.read.value.from.ldap": ["false"],
+                  "is.mandatory.in.ldap": ["false"]
+                }
+              },
+              {
+                "id": "c0a80101-0000-4000-8000-000000000004",
+                "name": "email",
+                "providerId": "user-attribute-ldap-mapper",
+                "subComponents": {},
+                "subType": "email",
+                "config": {
+                  "ldap.attribute": ["mail"],
+                  "user.model.attribute": ["email"],
+                  "read.only": ["true"],
+                  "always.read.value.from.ldap": ["false"],
+                  "is.mandatory.in.ldap": ["false"]
+                }
+              },
+              {
+                "id": "c0a80101-0000-4000-8000-000000000005",
+                "name": "realm roles from LDAP",
+                "providerId": "role-ldap-mapper",
+                "subComponents": {},
+                "config": {
+                  "roles.dn": ["ou=Groups,dc=example,dc=com"],
+                  "role.name.ldap.attribute": ["cn"],
+                  "role.object.classes": ["groupOfNames"],
+                  "membership.ldap.attribute": ["member"],
+                  "membership.attribute.type": ["DN"],
+                  "membership.user.ldap.attribute": ["uid"],
+                  "mode": ["READ_ONLY"],
+                  "user.roles.retrieve.strategy": ["LOAD_ROLES_BY_MEMBER_ATTRIBUTE"],
+                  "memberof.ldap.attribute": ["memberOf"],
+                  "use.realm.roles.mapping": ["true"],
+                  "roles.ldap.filter": ["(objectClass=groupOfNames)"]
+                }
+              }
+            ]
+          },
+          "config": {
+            "enabled": ["true"],
+            "vendor": ["other"],
+            "connectionUrl": ["ldap://openldap:389"],
+            "usersDn": ["ou=People,dc=example,dc=com"],
+            "authType": ["simple"],
+            "bindDn": ["cn=admin,dc=example,dc=com"],
+            "bindCredential": ["admin"],
+            "usernameLDAPAttribute": ["uid"],
+            "rdnLDAPAttribute": ["uid"],
+            "uuidLDAPAttribute": ["entryUUID"],
+            "userObjectClasses": ["inetOrgPerson"],
+            "editMode": ["READ_ONLY"],
+            "importEnabled": ["true"],
+            "syncRegistrations": ["false"],
+            "searchScope": ["1"],
+            "pagination": ["true"],
+            "batchSizeForSync": ["1000"],
+            "fullSyncPeriod": ["604800"],
+            "changedSyncPeriod": ["86400"],
+            "connectionPooling": ["true"],
+            "connectionTimeout": ["5000"],
+            "readTimeout": ["60000"],
+            "cachePolicy": ["DEFAULT"],
+            "trustEmail": ["false"],
+            "validatePasswordPolicy": ["false"],
+            "allowKerberosAuthentication": ["false"],
+            "useKerberosForPasswordAuthentication": ["false"]
+          }
+        }
+      ]
+    },
     "clients": [
       {
         "clientId": "reports-frontend",
